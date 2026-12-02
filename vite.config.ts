@@ -34,7 +34,7 @@ export default defineConfig(({ mode, command }) => {
             : { driver: 'fs', base: './.data/saniart' },
         },
         // Same region as the Blob store (Frankfurt).
-        vercel: { regions: ['fra1'] },
+        vercel: { functions: { regions: ['fra1'] } },
       }),
       viteReact(),
     ],
