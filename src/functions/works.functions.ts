@@ -5,9 +5,16 @@ import { commissionMessage, commissionSchema } from '~/lib/commission'
 import { whatsappLink } from '~/lib/whatsapp'
 import { mediums, slugSchema } from '~/lib/work'
 import { whatsappNumber } from '~/server/env.server'
-import { readWorks } from '~/server/works.server'
+import { isAdmin } from '~/server/session.server'
+import { readWall, readWorks } from '~/server/works.server'
 
 export const getContact = createServerFn().handler(() => ({ whatsapp: whatsappNumber() }))
+
+/** The saved override, and whether this visitor gets the controls for it. */
+export const getWall = createServerFn().handler(async () => ({
+  wall: await readWall(),
+  canEdit: isAdmin(),
+}))
 
 export const listWorks = createServerFn()
   .validator(z.object({ medium: z.enum(mediums).optional(), available: z.boolean().optional() }))

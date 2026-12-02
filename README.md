@@ -19,7 +19,8 @@ pnpm typecheck && pnpm test
 | WhatsApp number, admin password | `.env` (see `.env.example`) |
 | Artist name and tagline | `src/lib/site.ts` |
 | Theme colours, default cell colours | top of `src/styles.css` |
-| Wall and border colours visitors can choose | `src/lib/cell-style.ts` |
+| One colour for all pictures (override) | Works page, while signed in |
+| Preset background and border colours | `src/lib/cell-style.ts` |
 
 The gallery shows sample pictures until the first change is saved in `/admin`. That change stores the
 samples as ordinary pictures, which can then be edited or deleted.

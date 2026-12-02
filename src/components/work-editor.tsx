@@ -1,4 +1,4 @@
-import { Link, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
+import { getRouteApi, Link, useBlocker, useNavigate, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { removeWork, saveWork } from '~/functions/admin.functions'
@@ -18,6 +18,8 @@ import { ColorField } from './color-field'
 import { Field } from './field'
 import { FramedPicture } from './framed-picture'
 import { ImagePicker } from './image-picker'
+
+const adminRoute = getRouteApi('/admin')
 
 /** Number inputs hold text while being edited, so that they can be empty. */
 type Draft = Omit<WorkDetails, 'year' | 'widthCm' | 'heightCm'> & {
@@ -56,6 +58,7 @@ const toNumber = (text: string) => (text.trim() ? Number(text.replace(',', '.'))
 /** Adds a picture, or edits one when `work` is given, with a live preview of its cell. */
 export function WorkEditor({ work }: { work?: Work }) {
   const router = useRouter()
+  const { wall } = adminRoute.useLoaderData()
   const navigate = useNavigate()
   const save = useServerFn(saveWork)
   const remove = useServerFn(removeWork)
@@ -189,6 +192,26 @@ export function WorkEditor({ work }: { work?: Work }) {
           }}
         />
 
+        <ColorField
+          label="Background colour"
+          presets={wallColors}
+          value={draft.cell.background}
+          onChange={(background) => setCell({ background })}
+        />
+        <ColorField
+          label="Border colour"
+          presets={borderColors}
+          value={draft.cell.border}
+          onChange={(border) => setCell({ border })}
+        />
+        {(wall.background || wall.border) && (
+          <p className="override-note">
+            An override for all pictures is on, so the gallery will not show this picture’s own{' '}
+            {[wall.background && 'background', wall.border && 'border'].filter(Boolean).join(' or ')}{' '}
+            colour. Turn it off above the pictures on the Works page.
+          </p>
+        )}
+
         <Field label="Title" error={errors.title}>
           {(props) => (
             <input
@@ -308,19 +331,6 @@ export function WorkEditor({ work }: { work?: Work }) {
             />
           )}
         </Field>
-
-        <ColorField
-          label="Cell background"
-          presets={wallColors}
-          value={draft.cell.background}
-          onChange={(background) => setCell({ background })}
-        />
-        <ColorField
-          label="Cell border"
-          presets={borderColors}
-          value={draft.cell.border}
-          onChange={(border) => setCell({ border })}
-        />
 
         {failure && (
           <p className="error" role="alert">

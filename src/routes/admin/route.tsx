@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { getAdminStatus } from '~/functions/admin.functions'
+import { getWall } from '~/functions/works.functions'
 import { site } from '~/lib/site'
 
 export const Route = createFileRoute('/admin')({
@@ -12,6 +13,7 @@ export const Route = createFileRoute('/admin')({
     const { signedIn } = await getAdminStatus()
     if (!signedIn) throw redirect({ to: '/login' })
   },
+  loader: () => getWall(),
   head: () => ({
     meta: [{ title: `Manage pictures | ${site.name}` }, { name: 'robots', content: 'noindex' }],
   }),

@@ -1,6 +1,6 @@
 import type { Hex } from '~/lib/cell-style'
 
-/** Pick one of the gallery colours, any other colour, or none to follow the gallery. */
+/** Pick one of the gallery colours, any other colour, or none for the default. */
 export function ColorField({
   label,
   presets,
@@ -24,7 +24,7 @@ export function ColorField({
           data-selected={!value}
           onClick={() => onChange(undefined)}
         >
-          Same as gallery
+          Default
         </button>
         {Object.entries(presets).map(([name, hex]) => (
           <button

@@ -1,10 +1,10 @@
 import { notFound } from '@tanstack/react-router'
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
-import { slugSchema, workDetailsSchema } from '~/lib/work'
+import { slugSchema, wallSchema, workDetailsSchema } from '~/lib/work'
 import { adminCredentials } from '~/server/env.server'
 import { endSession, isAdmin, startSession } from '~/server/session.server'
-import { createWork, deleteWork, moveWork, updateWork } from '~/server/works.server'
+import { createWork, deleteWork, moveWork, updateWork, writeWall } from '~/server/works.server'
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
@@ -64,3 +64,9 @@ export const reorderWork = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(z.object({ slug: slugSchema, by: z.union([z.literal(-1), z.literal(1)]) }))
   .handler(({ data }) => moveWork(data.slug, data.by))
+
+/** Colours that override every picture's own, for all visitors. */
+export const saveWall = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(wallSchema)
+  .handler(({ data }) => writeWall(data))

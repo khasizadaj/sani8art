@@ -207,10 +207,6 @@ main {
   gap: 6px;
 }
 
-.site-footer a:last-child {
-  margin-left: auto;
-}
-
 .wide-only {
   display: none;
 }
@@ -372,6 +368,26 @@ main {
 }
 
 .button-quiet:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+/* Only the signed-in owner sees these. */
+.wall-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-bottom: var(--gap);
+  padding: 12px 16px;
+  background: var(--raised);
+}
+
+.wall-controls > p {
+  flex-basis: 100%;
+}
+
+.override-note {
+  padding: 12px 16px;
   background: var(--raised);
 }
 
@@ -581,15 +597,6 @@ a.label-action {
   color: var(--text-soft);
 }
 
-.work-wall {
-  display: grid;
-  gap: 12px;
-}
-
-.work-wall .control-name {
-  width: 52px;
-}
-
 .related {
   display: grid;
   gap: 20px;
@@ -736,8 +743,12 @@ a.label-action {
 
 /* Managing pictures */
 
+/* These pages use the whole window, header and footer included. */
+body:has(.admin) :is(.site-header, .site-footer, main) {
+  max-width: none;
+}
+
 .admin {
-  max-width: 1080px;
   padding-block: 24px 64px;
 }
 
@@ -756,53 +767,106 @@ a.label-action {
   background: var(--raised);
 }
 
-.admin-list {
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.admin-list li {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 16px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.admin-list img {
-  grid-row: span 2;
-  object-fit: contain;
-}
-
-.admin-item {
-  display: grid;
-}
-
-.admin-item a {
-  font-weight: 600;
-}
-
-.admin-item span,
-.status {
-  font-size: 15px;
+.admin-summary {
+  margin-top: 8px;
   color: var(--text-soft);
 }
 
-.status[data-status='available'] {
-  color: var(--text);
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 24px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  padding-block: 8px;
+  border-bottom: 2px solid var(--red);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-table :is(th, td):last-child {
+  width: 1%;
+  padding-right: 0;
+}
+
+.admin-table tbody tr:hover {
+  background: var(--raised);
+}
+
+.admin-table .number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-thumb {
+  width: 1%;
+}
+
+.admin-thumb img {
+  width: 88px;
+  max-width: none;
+  height: 88px;
+  object-fit: contain;
+}
+
+.admin-title {
+  font-size: 19px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-title:hover {
+  text-decoration: underline;
+}
+
+.admin-links {
+  display: flex;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.admin-links a {
+  padding-block: 4px;
+}
+
+.narrow-only {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+.unset {
+  color: var(--text-soft);
 }
 
 .status {
-  grid-column: 2;
-  grid-row: 2;
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--text);
+  font-size: 15px;
+}
+
+.status[data-status='reserved'] {
+  border-color: var(--red);
+  color: var(--red-text);
+}
+
+.status[data-status='sold'] {
+  background: var(--text);
+  color: var(--page);
 }
 
 .admin-move {
   display: flex;
   gap: 6px;
-  grid-column: 3;
-  grid-row: 1 / span 2;
 }
 
 .admin-move button {
@@ -813,26 +877,32 @@ a.label-action {
 }
 
 .admin-move button:hover:not(:disabled) {
-  background: var(--raised);
+  background: var(--page);
 }
 
-@media (min-width: 760px) {
-  .admin-list li {
-    grid-template-columns: 72px minmax(0, 1fr) 100px auto;
+@media (max-width: 999px) {
+  .admin-table .wide-cell {
+    display: none;
   }
 
-  .admin-list img,
-  .status,
+  .admin-table th,
+  .admin-table td {
+    padding-right: 12px;
+  }
+
+  .admin-thumb img {
+    width: 64px;
+    height: 64px;
+  }
+
   .admin-move {
-    grid-row: 1;
+    flex-direction: column;
   }
+}
 
-  .status {
-    grid-column: 3;
-  }
-
-  .admin-move {
-    grid-column: 4;
+@media (min-width: 1000px) {
+  .narrow-only {
+    display: none;
   }
 }
 
@@ -842,13 +912,13 @@ a.label-action {
 }
 
 .editor-preview {
-  width: min(100%, 360px);
+  width: min(100%, 560px);
   padding-top: 24px;
 }
 
 @media (min-width: 900px) {
   .editor {
-    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
   }
 

@@ -2,7 +2,6 @@ import { Await, createFileRoute, Link } from '@tanstack/react-router'
 import { Suspense } from 'react'
 import { CommissionCta } from '~/components/commission-cta'
 import { FramedPicture } from '~/components/framed-picture'
-import { WallControls } from '~/components/wall-controls'
 import { WhatsappIcon } from '~/components/whatsapp-icon'
 import { WorkGrid } from '~/components/work-grid'
 import { getRelatedWorks, getWork } from '~/functions/works.functions'
@@ -11,6 +10,7 @@ import { site } from '~/lib/site'
 import { buyMessage, whatsappLink } from '~/lib/whatsapp'
 import { formatSize, statusLabels } from '~/lib/work'
 import { Route as RootRoute } from '../__root'
+import { Route as GalleryRoute } from './route'
 
 export const Route = createFileRoute('/_gallery/works/$slug')({
   // Public and shared as links: the picture and its details must be in the HTML.
@@ -42,13 +42,13 @@ export const Route = createFileRoute('/_gallery/works/$slug')({
 function WorkPage() {
   const { work, related } = Route.useLoaderData()
   const { whatsapp } = RootRoute.useLoaderData()
-  const { wall, border } = Route.useSearch()
-  const chosen = cellStyle({ background: wall, border })
+  const { wall } = GalleryRoute.useLoaderData()
+  const override = cellStyle(wall)
 
   return (
     <>
       <article className="work">
-        <div className="cell work-stage" style={{ ...cellStyle(work.cell), ...chosen }}>
+        <div className="cell work-stage" style={{ ...cellStyle(work.cell), ...override }}>
           <div className="stage">
             <FramedPicture {...work} priority />
           </div>
@@ -91,9 +91,6 @@ function WorkPage() {
               </Link>
             )}
           </div>
-          <div className="work-wall">
-            <WallControls wall={wall} border={border} />
-          </div>
         </div>
       </article>
 
@@ -101,7 +98,7 @@ function WorkPage() {
         <h2 id="related-title">More works</h2>
         <Suspense fallback={<p className="loading">Loading more works…</p>}>
           <Await promise={related}>
-            {(works) => <WorkGrid works={works} whatsapp={whatsapp} cellStyle={chosen} />}
+            {(works) => <WorkGrid works={works} whatsapp={whatsapp} cellStyle={override} />}
           </Await>
         </Suspense>
       </section>

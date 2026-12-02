@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { reorderWork, signOut } from '~/functions/admin.functions'
 import { listWorks } from '~/functions/works.functions'
-import { formatSize, slugSchema, statusLabels } from '~/lib/work'
+import { formatSize, slugSchema, statuses, statusLabels } from '~/lib/work'
 
 export const Route = createFileRoute('/admin/')({
   validateSearch: z.object({ saved: slugSchema.optional().catch(undefined) }),
@@ -37,7 +37,17 @@ function AdminList() {
   return (
     <div className="admin">
       <div className="admin-head">
-        <h1>Pictures</h1>
+        <div>
+          <h1>Pictures</h1>
+          <p className="admin-summary">
+            {statuses
+              .map((status) => {
+                const count = works.filter((work) => work.status === status).length
+                return `${count} ${statusLabels[status].toLowerCase()}`
+              })
+              .join(', ')}
+          </p>
+        </div>
         <div className="actions">
           <Link to="/admin/new" className="button">
             Add a picture
@@ -73,42 +83,101 @@ function AdminList() {
       {works.length === 0 ? (
         <p>The gallery is empty. Add the first picture to open it.</p>
       ) : (
-        <ol className="admin-list">
-          {works.map((work, index) => (
-            <li key={work.slug}>
-              <img src={work.image.src} alt="" width={72} height={72} loading="lazy" />
-              <div className="admin-item">
-                <Link to="/admin/$slug" params={{ slug: work.slug }}>
-                  {work.title}
-                </Link>
-                <span>
-                  {work.medium}, {formatSize(work)}
-                </span>
-              </div>
-              <span className="status" data-status={work.status}>
-                {statusLabels[work.status]}
-              </span>
-              <div className="admin-move">
-                <button
-                  type="button"
-                  aria-label={`Move ${work.title} earlier`}
-                  disabled={moving || index === 0}
-                  onClick={() => move(work.slug, -1)}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${work.title} later`}
-                  disabled={moving || index === works.length - 1}
-                  onClick={() => move(work.slug, 1)}
-                >
-                  ↓
-                </button>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th scope="col" className="wide-cell">
+                No.
+              </th>
+              <th scope="col">Picture</th>
+              <th scope="col">Title</th>
+              <th scope="col" className="wide-cell">
+                Medium
+              </th>
+              <th scope="col" className="wide-cell">
+                Size
+              </th>
+              <th scope="col" className="wide-cell">
+                Frame
+              </th>
+              <th scope="col" className="wide-cell">
+                Year
+              </th>
+              <th scope="col" className="wide-cell">
+                Price
+              </th>
+              <th scope="col" className="wide-cell">
+                Status
+              </th>
+              <th scope="col">Order</th>
+            </tr>
+          </thead>
+          <tbody>
+            {works.map((work, index) => (
+              <tr key={work.slug}>
+                <td className="wide-cell number">{index + 1}</td>
+                <td className="admin-thumb">
+                  <img src={work.image.src} alt="" width={88} height={88} loading="lazy" />
+                </td>
+                <td>
+                  <Link to="/admin/$slug" params={{ slug: work.slug }} className="admin-title">
+                    {work.title}
+                  </Link>
+                  <p className="admin-links">
+                    <Link to="/admin/$slug" params={{ slug: work.slug }} aria-label={`Edit ${work.title}`}>
+                      Edit
+                    </Link>
+                    <Link
+                      to="/works/$slug"
+                      params={{ slug: work.slug }}
+                      aria-label={`View ${work.title} in the gallery`}
+                    >
+                      View
+                    </Link>
+                  </p>
+                  {/* The columns that do not fit on a phone. */}
+                  <p className="narrow-only">
+                    {work.medium}, {formatSize(work)}, {work.year}
+                    <br />
+                    {work.price || 'No price'}, {statusLabels[work.status].toLowerCase()}
+                  </p>
+                </td>
+                <td className="wide-cell">{work.medium}</td>
+                <td className="wide-cell number">{formatSize(work)}</td>
+                <td className="wide-cell capitalize">{work.frame}</td>
+                <td className="wide-cell number">{work.year}</td>
+                <td className="wide-cell number">
+                  {work.price || <span className="unset">No price</span>}
+                </td>
+                <td className="wide-cell">
+                  <span className="status" data-status={work.status}>
+                    {statusLabels[work.status]}
+                  </span>
+                </td>
+                <td>
+                  <div className="admin-move">
+                    <button
+                      type="button"
+                      aria-label={`Move ${work.title} earlier`}
+                      disabled={moving || index === 0}
+                      onClick={() => move(work.slug, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${work.title} later`}
+                      disabled={moving || index === works.length - 1}
+                      onClick={() => move(work.slug, 1)}
+                    >
+                      ↓
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   )

@@ -8,6 +8,7 @@ import { cellStyle } from '~/lib/cell-style'
 import { site } from '~/lib/site'
 import { mediums } from '~/lib/work'
 import { Route as RootRoute } from '../__root'
+import { Route as GalleryRoute } from './route'
 
 const gallerySearch = z.object({
   medium: z.enum(mediums).optional().catch(undefined),
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/_gallery/')({
   ssr: true,
   validateSearch: gallerySearch,
   search: { middlewares: [stripSearchParams({ columns: 4 })] },
-  // Only the filters reach the server. Columns and colours change without a request.
+  // Only the filters reach the server. Columns change without a request.
   loaderDeps: ({ search: { medium, available } }) => ({ medium, available }),
   loader: ({ deps }) => listWorks({ data: deps }),
   head: () => ({
@@ -37,11 +38,14 @@ export const Route = createFileRoute('/_gallery/')({
 function Gallery() {
   const works = Route.useLoaderData()
   const { whatsapp } = RootRoute.useLoaderData()
-  const { medium, available, columns, wall, border } = Route.useSearch()
+  const { medium, available, columns } = Route.useSearch()
+  const { wall, canEdit } = GalleryRoute.useLoaderData()
 
   return (
     <>
       <h1 className="intro">{site.tagline}</h1>
+
+      {canEdit && <WallControls wall={wall} />}
 
       <div className="toolbar">
         <div className="control" role="group" aria-label="Filter pictures">
@@ -68,7 +72,6 @@ function Gallery() {
           </Link>
         </div>
         <div className="toolbar-view">
-          <WallControls wall={wall} border={border} />
           <div className="control wide-only" role="group" aria-label="Columns">
             <span className="control-name">Columns</span>
             {([3, 4] as const).map((count) => (
@@ -95,7 +98,7 @@ function Gallery() {
           works={works}
           whatsapp={whatsapp}
           columns={columns}
-          cellStyle={cellStyle({ background: wall, border })}
+          cellStyle={cellStyle(wall)}
           priorityCount={columns * 2}
         />
       ) : (

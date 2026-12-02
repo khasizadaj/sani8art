@@ -30,6 +30,9 @@ export type WallName = keyof typeof wallColors
 export type BorderName = keyof typeof borderColors
 export type Hex = `#${string}`
 
+/** The owner's override for every cell. Anything left out follows each picture's own colour. */
+export type Wall = { background?: WallName | undefined; border?: BorderName | undefined }
+
 export const wallNames = Object.keys(wallColors) as [WallName, ...WallName[]]
 export const borderNames = Object.keys(borderColors) as [BorderName, ...BorderName[]]
 

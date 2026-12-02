@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { hexPattern, type Hex } from './cell-style'
+import { borderNames, hexPattern, wallNames, type Hex } from './cell-style'
 
 export const mediums = ['Ink', 'Charcoal', 'Watercolour', 'Gouache', 'Oil'] as const
 export const frames = ['oak', 'walnut', 'black', 'white', 'gilt'] as const
@@ -46,6 +46,11 @@ export const workDetailsSchema = z.object({
     .min(1, 'Describe what the picture shows')
     .max(300, 'Keep it under 300 characters'),
   cell: z.object({ background: hexColor.optional(), border: hexColor.optional() }),
+})
+
+export const wallSchema = z.object({
+  background: z.enum(wallNames).optional(),
+  border: z.enum(borderNames).optional(),
 })
 
 export type WorkDetails = z.infer<typeof workDetailsSchema>

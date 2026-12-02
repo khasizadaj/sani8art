@@ -82,7 +82,6 @@ function Layout() {
       <footer className="site-footer">
         <span>{site.name}</span>
         {contact}
-        <Link to="/admin">Manage pictures</Link>
       </footer>
     </>
   )

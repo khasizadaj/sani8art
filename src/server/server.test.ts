@@ -12,7 +12,7 @@ vi.mock('nitro/kv', () => ({
   }),
 }))
 
-const { createWork, deleteWork, moveWork, readImage, readWorks, slugify, updateWork } = await import(
+const { createWork, deleteWork, moveWork, readImage, readWall, readWorks, slugify, updateWork, writeWall } = await import(
   './works.server'
 )
 
@@ -25,6 +25,22 @@ describe('jpegSize', () => {
   it('rejects other files', () => {
     expect(jpegSize(new TextEncoder().encode('<svg onload="alert(1)"/>'))).toBeNull()
     expect(jpegSize(new Uint8Array())).toBeNull()
+  })
+})
+
+describe('colours', () => {
+  it('saves the override and can turn it off again', async () => {
+    expect(await readWall()).toEqual({})
+    await writeWall({ background: 'ash' })
+    expect(await readWall()).toEqual({ background: 'ash' })
+    await writeWall({})
+    expect(await readWall()).toEqual({})
+  })
+
+  it("saves a picture's own background", async () => {
+    const { slug, image: _i, ...details } = (await readWorks())[0]!
+    await updateWork(slug, { ...details, cell: { background: '#123456' } }, null)
+    expect((await readWorks())[0]!.cell).toEqual({ background: '#123456' })
   })
 })
 

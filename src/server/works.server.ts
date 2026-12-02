@@ -1,16 +1,26 @@
 import { useKV } from 'nitro/kv'
+import type { Wall } from '~/lib/cell-style'
 import type { Work, WorkDetails, WorkImage } from '~/lib/work'
 import { jpegSize } from './jpeg.server'
 import { sampleWorks } from './sample-works.server'
 
 /** The whole catalogue is one ordered list: its order is the order on the wall. */
 const CATALOGUE = 'catalogue.json'
+const WALL = 'wall.json'
 const MEDIA_PREFIX = '/media/'
 
 const store = () => useKV('saniart')
 
 export async function readWorks(): Promise<Work[]> {
   return (await store().getItem<Work[]>(CATALOGUE)) ?? sampleWorks
+}
+
+export async function readWall(): Promise<Wall> {
+  return (await store().getItem<Wall>(WALL)) ?? {}
+}
+
+export async function writeWall(wall: Wall) {
+  await store().setItem(WALL, wall)
 }
 
 // Changes run one after another so that two quick edits cannot overwrite each other.
