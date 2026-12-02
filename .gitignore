@@ -1,0 +1,12 @@
+node_modules
+.output
+.nitro
+.tanstack
+.data
+.vercel
+.netlify
+dist
+.env
+.env.*
+!.env.example
+.DS_Store
