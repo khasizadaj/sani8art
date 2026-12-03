@@ -175,6 +175,7 @@ main {
 
 .site-header nav {
   display: flex;
+  flex-wrap: wrap;
   gap: clamp(14px, 2.5vw, 32px);
 }
 
@@ -191,6 +192,16 @@ main {
 .site-header nav a:hover,
 .site-header nav a.active {
   text-decoration-line: underline;
+}
+
+.owner-links {
+  display: flex;
+  gap: 6px;
+}
+
+.site-header nav .owner-links a {
+  padding-inline: 14px;
+  border: 1px solid var(--red);
 }
 
 .site-footer {
@@ -563,6 +574,19 @@ a.label-action {
 
 /* One picture */
 
+.work-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.work-top .breadcrumbs {
+  margin-bottom: 0;
+}
+
 .work {
   display: grid;
   gap: var(--gap) 48px;
@@ -728,6 +752,11 @@ a.label-action {
   gap: 12px;
 }
 
+.price-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: end;
+}
+
 .hint {
   font-size: 15px;
   font-weight: 400;
@@ -750,6 +779,31 @@ body:has(.admin) :is(.site-header, .site-footer, main) {
 
 .admin {
   padding-block: 24px 64px;
+}
+
+.breadcrumbs {
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  min-width: 0;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs li + li::before {
+  content: '/' / '';
+  margin-inline: 8px;
+  color: var(--text-soft);
 }
 
 .admin-head {
@@ -792,9 +846,16 @@ body:has(.admin) :is(.site-header, .site-footer, main) {
   font-weight: 600;
 }
 
-.admin-table :is(th, td):last-child {
+.admin-table :is(th, td):is(:first-child, :last-child) {
   width: 1%;
-  padding-right: 0;
+}
+
+.admin-table :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.admin-table :is(th, td):last-child {
+  padding-right: 16px;
 }
 
 .admin-table tbody tr:hover {
@@ -827,14 +888,59 @@ body:has(.admin) :is(.site-header, .site-footer, main) {
   text-decoration: underline;
 }
 
-.admin-links {
+.admin-actions {
   display: flex;
-  gap: 16px;
+  gap: 6px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--red);
+  background: none;
+}
+
+.icon-button .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* `top` and `right` are set when it opens. */
+.row-menu {
+  position: absolute;
+  inset: auto;
+  min-width: 160px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--red);
+  background: var(--page);
+  color: var(--text);
+}
+
+.row-menu a {
+  display: block;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+.row-menu a:hover,
+.row-menu a:focus-visible {
+  background: var(--raised);
+  text-decoration: underline;
+}
+
+.hidden-tag {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px dashed var(--text);
   font-size: 15px;
 }
 
-.admin-links a {
-  padding-block: 4px;
+.admin-table [data-hidden] .admin-thumb img {
+  opacity: 0.4;
 }
 
 .narrow-only {
@@ -869,18 +975,12 @@ body:has(.admin) :is(.site-header, .site-footer, main) {
   gap: 6px;
 }
 
-.admin-move button {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--red);
-  background: none;
+.icon-button:hover:not(:disabled) {
+  background: var(--red);
+  color: var(--page);
 }
 
-.admin-move button:hover:not(:disabled) {
-  background: var(--page);
-}
-
-@media (max-width: 999px) {
+@media (max-width: 1279px) {
   .admin-table .wide-cell {
     display: none;
   }
@@ -894,13 +994,39 @@ body:has(.admin) :is(.site-header, .site-footer, main) {
     width: 64px;
     height: 64px;
   }
+}
 
-  .admin-move {
+@media (max-width: 639px) {
+  .admin-move,
+  .admin-actions {
     flex-direction: column;
+  }
+
+  /* The space at the row ends comes out of the page margin, as there is none to spare. */
+  .admin-table {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+  }
+
+  .admin-table :is(th, td) {
+    padding-right: 8px;
+  }
+
+  .admin-table :is(th, td):first-child {
+    padding-left: 8px;
+  }
+
+  .admin-table :is(th, td):last-child {
+    padding-right: 8px;
+  }
+
+  .admin-thumb img {
+    width: 48px;
+    height: 48px;
   }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1280px) {
   .narrow-only {
     display: none;
   }

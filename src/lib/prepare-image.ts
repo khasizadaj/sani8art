@@ -7,7 +7,7 @@ export type PreparedImage = { blob: Blob; width: number; height: number }
  * Turns a photo straight from a phone into a web-sized JPEG, in the browser. This keeps
  * uploads small and drops the metadata, including where the photo was taken.
  */
-export async function prepareImage(file: File): Promise<PreparedImage> {
+export async function prepareImage(file: Blob): Promise<PreparedImage> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error('This file could not be opened as an image. Try a JPEG, PNG or WebP file.')
   })

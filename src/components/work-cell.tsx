@@ -1,10 +1,11 @@
+import { WhatsappIcon } from '@hugeicons/core-free-icons'
 import type { CSSProperties } from 'react'
 import { Link } from '@tanstack/react-router'
 import { cellStyle } from '~/lib/cell-style'
 import { buyMessage, whatsappLink } from '~/lib/whatsapp'
-import { formatSize, statusLabels, type Work } from '~/lib/work'
+import { formatPrice, formatSize, statusLabels, type Work } from '~/lib/work'
 import { FramedPicture } from './framed-picture'
-import { WhatsappIcon } from './whatsapp-icon'
+import { Icon } from './icon'
 
 /** One cell of the grid: the framed picture centred in a square, its label below. */
 export function WorkCell({
@@ -32,7 +33,7 @@ export function WorkCell({
         <p className="label-meta">
           {work.medium}, {formatSize(work)}
         </p>
-        {work.price && <p>{work.price}</p>}
+        {work.price && <p>{formatPrice(work)}</p>}
         {work.status === 'available' ? (
           <a
             className="label-action"
@@ -41,7 +42,7 @@ export function WorkCell({
             rel="noreferrer"
             aria-label={`Buy ${work.title} on WhatsApp`}
           >
-            <WhatsappIcon />
+            <Icon icon={WhatsappIcon} />
             Buy
           </a>
         ) : (

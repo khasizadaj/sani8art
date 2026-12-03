@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cellBackground, cellBorder, cellStyle, readableTextOn } from './cell-style'
 import { commissionMessage } from './commission'
 import { whatsappLink } from './whatsapp'
+import { formatPrice } from './work'
 
 describe('cell-style', () => {
   it('accepts names and hex values', () => {
@@ -32,5 +33,17 @@ describe('whatsapp', () => {
     const base = { name: 'Aysel', subject: 'My cat', medium: 'Ink', size: 'Small, up to 30 cm' } as const
     expect(commissionMessage({ ...base, like: 'Rooftops' })).toContain('Similar to: “Rooftops”')
     expect(commissionMessage(base)).not.toContain('Similar')
+  })
+})
+
+describe('formatPrice', () => {
+  it('adds the currency to numbers, euro by default', () => {
+    expect(formatPrice({ price: '100' })).toBe('€100')
+    expect(formatPrice({ price: '1200', currency: 'USD' })).toBe('$1,200')
+    expect(formatPrice({ price: '1.200', currency: 'GBP' })).toBe('£1,200')
+    expect(formatPrice({ price: '99,50', currency: 'AZN' })).toMatch(/^₼\s?99\.50$/)
+  })
+  it('leaves other text alone', () => {
+    for (const price of ['', '€450', 'On request']) expect(formatPrice({ price, currency: 'USD' })).toBe(price)
   })
 })

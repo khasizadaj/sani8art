@@ -1,14 +1,16 @@
+import { PencilEdit02Icon, WhatsappIcon } from '@hugeicons/core-free-icons'
 import { Await, createFileRoute, Link } from '@tanstack/react-router'
 import { Suspense } from 'react'
+import { Breadcrumbs } from '~/components/breadcrumbs'
 import { CommissionCta } from '~/components/commission-cta'
 import { FramedPicture } from '~/components/framed-picture'
-import { WhatsappIcon } from '~/components/whatsapp-icon'
+import { Icon } from '~/components/icon'
 import { WorkGrid } from '~/components/work-grid'
 import { getRelatedWorks, getWork } from '~/functions/works.functions'
 import { cellStyle } from '~/lib/cell-style'
 import { site } from '~/lib/site'
 import { buyMessage, whatsappLink } from '~/lib/whatsapp'
-import { formatSize, statusLabels } from '~/lib/work'
+import { formatPrice, formatSize, statusLabels } from '~/lib/work'
 import { Route as RootRoute } from '../__root'
 import { Route as GalleryRoute } from './route'
 
@@ -41,12 +43,26 @@ export const Route = createFileRoute('/_gallery/works/$slug')({
 
 function WorkPage() {
   const { work, related } = Route.useLoaderData()
-  const { whatsapp } = RootRoute.useLoaderData()
+  const { whatsapp, signedIn } = RootRoute.useLoaderData()
   const { wall } = GalleryRoute.useLoaderData()
   const override = cellStyle(wall)
 
   return (
     <>
+      <div className="work-top">
+        <Breadcrumbs current={work.title}>
+          <Link to="/">Gallery</Link>
+          <Link to="/" search={{ medium: work.medium }}>
+            {work.medium}
+          </Link>
+        </Breadcrumbs>
+        {signedIn && (
+          <Link to="/admin/$slug" params={{ slug: work.slug }} className="button button-quiet">
+            <Icon icon={PencilEdit02Icon} />
+            Edit picture
+          </Link>
+        )}
+      </div>
       <article className="work">
         <div className="cell work-stage" style={{ ...cellStyle(work.cell), ...override }}>
           <div className="stage">
@@ -70,7 +86,7 @@ function WorkPage() {
             {work.price && (
               <>
                 <dt>Price</dt>
-                <dd>{work.price}</dd>
+                <dd>{formatPrice(work)}</dd>
               </>
             )}
           </dl>
@@ -82,7 +98,7 @@ function WorkPage() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <WhatsappIcon />
+                <Icon icon={WhatsappIcon} />
                 Buy on WhatsApp
               </a>
             ) : (

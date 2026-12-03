@@ -5,6 +5,10 @@ export const mediums = ['Ink', 'Charcoal', 'Watercolour', 'Gouache', 'Oil'] as c
 export const frames = ['oak', 'walnut', 'black', 'white', 'gilt'] as const
 export const statuses = ['available', 'reserved', 'sold'] as const
 
+/** The first one is the default. */
+export const currencies = ['EUR', 'USD', 'GBP', 'AZN'] as const
+
+export type Currency = (typeof currencies)[number]
 export type Medium = (typeof mediums)[number]
 export type Frame = (typeof frames)[number]
 export type Status = (typeof statuses)[number]
@@ -39,6 +43,7 @@ export const workDetailsSchema = z.object({
   frame: z.enum(frames),
   status: z.enum(statuses),
   price: z.string().trim().max(40, 'Keep it under 40 characters'),
+  currency: z.enum(currencies).optional(),
   description: z.string().trim().max(2000, 'Keep it under 2000 characters'),
   alt: z
     .string()
@@ -57,12 +62,42 @@ export type WorkDetails = z.infer<typeof workDetailsSchema>
 
 export type WorkImage = { src: string; width: number; height: number }
 
-export type Work = WorkDetails & { slug: string; image: WorkImage }
+/** Hidden pictures are only shown to the artist. */
+export type Work = WorkDetails & { slug: string; image: WorkImage; hidden?: boolean }
+
+/** `deletedAt` is an ISO date. */
+export type TrashedWork = Work & { deletedAt: string }
+
+/** Deleted pictures can be restored for this long, then they are gone. */
+export const TRASH_DAYS = 30
+
+/** Whole days until a trashed picture is deleted for good; 0 or less means its time is up. */
+export function trashDaysLeft(deletedAt: string, now = Date.now()) {
+  return Math.ceil((Date.parse(deletedAt) - now) / 86_400_000 + TRASH_DAYS)
+}
 
 export const slugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(100)
 
 export function formatSize(work: Pick<Work, 'widthCm' | 'heightCm'>) {
   return `${work.widthCm} × ${work.heightCm} cm`
+}
+
+export function currencySymbol(currency: Currency) {
+  const parts = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+  return parts.formatToParts(0).find(({ type }) => type === 'currency')?.value ?? currency
+}
+
+/** Adds the currency to a plain number. Anything else, such as "On request", stays as typed. */
+export function formatPrice({ price, currency = currencies[0] }: Pick<Work, 'price' | 'currency'>) {
+  const grouped = /^\d{1,3}([ .,]\d{3})+$/.test(price)
+  if (!grouped && !/^\d+([.,]\d{1,2})?$/.test(price)) return price
+  const amount = Number(grouped ? price.replace(/\D/g, '') : price.replace(',', '.'))
+  return new Intl.NumberFormat('en', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    trailingZeroDisplay: 'stripIfInteger',
+  }).format(amount)
 }
 
 /** First message per field, for showing next to the inputs. */

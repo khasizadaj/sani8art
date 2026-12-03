@@ -1,3 +1,4 @@
+import { WhatsappIcon } from '@hugeicons/core-free-icons'
 import {
   createRootRoute,
   HeadContent,
@@ -8,14 +9,19 @@ import {
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { WhatsappIcon } from '~/components/whatsapp-icon'
+import { Icon } from '~/components/icon'
+import { getAdminStatus } from '~/functions/admin.functions'
 import { getContact } from '~/functions/works.functions'
 import { site } from '~/lib/site'
 import { whatsappLink } from '~/lib/whatsapp'
 import styles from '~/styles.css?url'
 
 export const Route = createRootRoute({
-  loader: () => getContact(),
+  loader: async () => {
+    const [{ whatsapp }, { signedIn }] = await Promise.all([getContact(), getAdminStatus()])
+    return { whatsapp, signedIn }
+  },
+  // Signing in or out invalidates the router, which loads this again.
   staleTime: Infinity,
   head: () => ({
     meta: [
@@ -51,10 +57,10 @@ function Document({ children }: { children: ReactNode }) {
 }
 
 function Layout() {
-  const { whatsapp } = Route.useLoaderData()
+  const { whatsapp, signedIn } = Route.useLoaderData()
   const contact = (
     <a href={whatsappLink(whatsapp, 'Hello, I have a question about your work.')} target="_blank" rel="noreferrer">
-      <WhatsappIcon />
+      <Icon icon={WhatsappIcon} />
       WhatsApp
     </a>
   )
@@ -74,6 +80,14 @@ function Layout() {
           <Link to="/commission">Commission</Link>
           <Link to="/about">About</Link>
           <span className="wide-only">{contact}</span>
+          {signedIn && (
+            <span className="owner-links">
+              <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
+                Gallery
+              </Link>
+              <Link to="/admin">Admin</Link>
+            </span>
+          )}
         </nav>
       </header>
       <main id="main">

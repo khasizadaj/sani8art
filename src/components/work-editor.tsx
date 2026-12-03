@@ -3,16 +3,22 @@ import { useServerFn } from '@tanstack/react-start'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { removeWork, saveWork } from '~/functions/admin.functions'
 import { borderColors, cellStyle, wallColors } from '~/lib/cell-style'
+import { prepareImage } from '~/lib/prepare-image'
 import {
+  currencies,
+  currencySymbol,
   fieldErrors,
+  formatPrice,
   formatSize,
   frames,
   mediums,
   statuses,
   statusLabels,
+  TRASH_DAYS,
   workDetailsSchema,
   type Work,
   type WorkDetails,
+  type WorkImage,
 } from '~/lib/work'
 import { ColorField } from './color-field'
 import { Field } from './field'
@@ -39,6 +45,7 @@ function toDraft(work: Work | undefined): Draft {
       frame: 'oak',
       status: 'available',
       price: '',
+      currency: currencies[0],
       description: '',
       alt: '',
       cell: {},
@@ -55,20 +62,35 @@ function toDraft(work: Work | undefined): Draft {
 
 const toNumber = (text: string) => (text.trim() ? Number(text.replace(',', '.')) : undefined)
 
-/** Adds a picture, or edits one when `work` is given, with a live preview of its cell. */
-export function WorkEditor({ work }: { work?: Work }) {
+function toDuplicate(original: Work): Draft {
+  return { ...toDraft(original), title: `${original.title.slice(0, 113)} (copy)` }
+}
+
+/** A duplicate gets an image file of its own, so deleting one picture never affects the other. */
+async function copyImage({ src }: WorkImage): Promise<Blob> {
+  const response = await fetch(src)
+  if (!response.ok) throw new Error('The image could not be copied. Choose an image instead.')
+  const blob = await response.blob()
+  // Uploaded pictures are already prepared. The samples are WebP and still need converting.
+  return blob.type === 'image/jpeg' ? blob : (await prepareImage(blob)).blob
+}
+
+/**
+ * Adds a picture, or edits one when `work` is given, with a live preview of its cell.
+ * A new picture starts out as a copy of `original`, if there is one.
+ */
+export function WorkEditor({ work, original }: { work?: Work; original?: Work }) {
   const router = useRouter()
   const { wall } = adminRoute.useLoaderData()
   const navigate = useNavigate()
   const save = useServerFn(saveWork)
   const remove = useServerFn(removeWork)
 
-  const [draft, setDraft] = useState(() => toDraft(work))
+  const [draft, setDraft] = useState(() => (original ? toDuplicate(original) : toDraft(work)))
   const [newImage, setNewImage] = useState<{ blob: Blob; src: string; width: number; height: number }>()
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [failure, setFailure] = useState<string>()
   const [busy, setBusy] = useState<'saving' | 'deleting'>()
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const unsaved = useRef(false)
 
   useBlocker({
@@ -79,7 +101,7 @@ export function WorkEditor({ work }: { work?: Work }) {
   const previewUrl = newImage?.src
   useEffect(() => () => void (previewUrl && URL.revokeObjectURL(previewUrl)), [previewUrl])
 
-  const image = newImage ?? work?.image
+  const image = newImage ?? work?.image ?? original?.image
 
   function touch(field: string) {
     unsaved.current = true
@@ -96,10 +118,10 @@ export function WorkEditor({ work }: { work?: Work }) {
     setDraft((current) => ({ ...current, cell: { ...current.cell, ...colors } }))
   }
 
-  async function finish(saved?: string) {
+  async function finish(search: { saved?: string; trashed?: string }) {
     unsaved.current = false
     await router.invalidate()
-    await navigate({ to: '/admin', search: { saved } })
+    await navigate({ to: '/admin', search })
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -126,26 +148,27 @@ export function WorkEditor({ work }: { work?: Work }) {
     const body = new FormData()
     body.set('details', JSON.stringify(parsed.data))
     if (work) body.set('slug', work.slug)
-    if (newImage) body.set('image', new File([newImage.blob], 'picture.jpg', { type: 'image/jpeg' }))
     setBusy('saving')
     try {
+      const upload = newImage?.blob ?? (original && (await copyImage(original.image)))
+      if (upload) body.set('image', new File([upload], 'picture.jpg', { type: 'image/jpeg' }))
       const saved = await save({ data: body })
-      await finish(saved.slug)
+      await finish({ saved: saved.slug })
     } catch (cause) {
       setFailure(cause instanceof Error ? cause.message : 'The picture could not be saved. Try again.')
       setBusy(undefined)
     }
   }
 
-  async function confirmDelete() {
+  async function moveToTrash() {
     if (!work) return
     setBusy('deleting')
     setFailure(undefined)
     try {
       await remove({ data: { slug: work.slug } })
-      await finish()
+      await finish({ trashed: work.slug })
     } catch (cause) {
-      setFailure(cause instanceof Error ? cause.message : 'The picture could not be deleted. Try again.')
+      setFailure(cause instanceof Error ? cause.message : 'The picture could not be moved to the trash. Try again.')
       setBusy(undefined)
     }
   }
@@ -176,7 +199,7 @@ export function WorkEditor({ work }: { work?: Work }) {
                 heightCm: toNumber(draft.heightCm) ?? 0,
               })}`}
             </p>
-            {draft.price && <p>{draft.price}</p>}
+            {draft.price && <p>{formatPrice({ ...draft, price: draft.price.trim() })}</p>}
             <p className="label-action">{statusLabels[draft.status]}</p>
           </div>
         </div>
@@ -290,20 +313,37 @@ export function WorkEditor({ work }: { work?: Work }) {
           </Field>
         </div>
 
-        <Field
-          label="Price (optional)"
-          hint="Shown exactly as typed, such as €450. Leave empty to agree it on WhatsApp."
-          error={errors.price}
-        >
-          {(props) => (
-            <input
-              {...props}
-              name="price"
-              value={draft.price}
-              onChange={(event) => set('price', event.target.value)}
-            />
-          )}
-        </Field>
+        <div className="field-row price-row">
+          <Field
+            label="Price (optional)"
+            hint="Just the number, such as 450. Leave empty to agree it on WhatsApp."
+            error={errors.price}
+          >
+            {(props) => (
+              <input
+                {...props}
+                name="price"
+                value={draft.price}
+                onChange={(event) => set('price', event.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Currency">
+            {(props) => (
+              <select
+                {...props}
+                value={draft.currency ?? currencies[0]}
+                onChange={(event) => set('currency', event.target.value as Draft['currency'])}
+              >
+                {currencies.map((currency) => (
+                  <option key={currency} value={currency}>
+                    {currency} ({currencySymbol(currency)})
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
 
         <Field label="Description (optional)" error={errors.description}>
           {(props) => (
@@ -349,33 +389,10 @@ export function WorkEditor({ work }: { work?: Work }) {
 
         {work && (
           <div className="delete">
-            {confirmingDelete ? (
-              <>
-                <p>Delete “{work.title}” and its image? This cannot be undone.</p>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="button"
-                    disabled={!!busy}
-                    onClick={confirmDelete}
-                  >
-                    {busy === 'deleting' ? 'Deleting…' : 'Delete picture'}
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-quiet"
-                    disabled={!!busy}
-                    onClick={() => setConfirmingDelete(false)}
-                  >
-                    Keep it
-                  </button>
-                </div>
-              </>
-            ) : (
-              <button type="button" className="text-button" onClick={() => setConfirmingDelete(true)}>
-                Delete picture
-              </button>
-            )}
+            <button type="button" className="text-button" disabled={!!busy} onClick={moveToTrash}>
+              {busy === 'deleting' ? 'Moving to trash…' : 'Move to trash'}
+            </button>
+            <p>Hides the picture from the gallery. You can restore it for {TRASH_DAYS} days.</p>
           </div>
         )}
       </div>

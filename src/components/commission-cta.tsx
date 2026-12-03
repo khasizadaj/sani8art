@@ -1,7 +1,8 @@
+import { WhatsappIcon } from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
 import { site } from '~/lib/site'
 import { whatsappLink } from '~/lib/whatsapp'
-import { WhatsappIcon } from './whatsapp-icon'
+import { Icon } from './icon'
 
 export function CommissionCta({ whatsapp }: { whatsapp: string | null }) {
   return (
@@ -25,7 +26,7 @@ export function CommissionCta({ whatsapp }: { whatsapp: string | null }) {
             target="_blank"
             rel="noreferrer"
           >
-            <WhatsappIcon />
+            <Icon icon={WhatsappIcon} />
             Ask on WhatsApp
           </a>
         </div>

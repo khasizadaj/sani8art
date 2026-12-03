@@ -1,9 +1,10 @@
+import { WhatsappIcon } from '@hugeicons/core-free-icons'
 import { createFileRoute, useHydrated } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useState, type FormEvent } from 'react'
 import { z } from 'zod'
 import { Field } from '~/components/field'
-import { WhatsappIcon } from '~/components/whatsapp-icon'
+import { Icon } from '~/components/icon'
 import { createCommissionLink, listWorks } from '~/functions/works.functions'
 import { commissionSchema, commissionSizes } from '~/lib/commission'
 import { site } from '~/lib/site'
@@ -108,7 +109,7 @@ function CommissionPage() {
           </p>
         )}
         <button className="button" disabled={!hydrated || status === 'sending'}>
-          <WhatsappIcon />
+          <Icon icon={WhatsappIcon} />
           {status === 'sending' ? 'Opening WhatsApp…' : 'Continue on WhatsApp'}
         </button>
       </form>

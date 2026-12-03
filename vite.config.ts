@@ -33,6 +33,15 @@ export default defineConfig(({ mode, command }) => {
               }
             : { driver: 'fs', base: './.data/saniart' },
         },
+        // Empties expired pictures from the trash every night. A timer inside the server by
+        // default, a cron job on Vercel.
+        experimental: { tasks: true },
+        tasks: {
+          'trash:purge': {
+            handler: fileURLToPath(new URL('./src/server/purge-trash.task.ts', import.meta.url)),
+          },
+        },
+        scheduledTasks: { '0 3 * * *': 'trash:purge' },
         // Same region as the Blob store (Frankfurt).
         vercel: { functions: { regions: ['fra1'] } },
       }),

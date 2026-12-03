@@ -18,6 +18,7 @@ import { Route as GalleryIndexRouteImport } from './routes/_gallery/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSlugRouteImport } from './routes/admin/$slug'
 import { Route as AdminNewRouteImport } from './routes/admin/new'
+import { Route as AdminTrashRouteImport } from './routes/admin/trash'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
 import { Route as GalleryWorksSlugRouteImport } from './routes/_gallery/works.$slug'
 
@@ -65,6 +66,11 @@ const AdminNewRoute = AdminNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminTrashRoute = AdminTrashRouteImport.update({
+  id: '/trash',
+  path: '/trash',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const MediaIdRoute = MediaIdRouteImport.update({
   id: '/media/$id',
   path: '/media/$id',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin/$slug': typeof AdminSlugRoute
   '/admin/new': typeof AdminNewRoute
+  '/admin/trash': typeof AdminTrashRoute
   '/media/$id': typeof MediaIdRoute
   '/admin/': typeof AdminIndexRoute
   '/works/$slug': typeof GalleryWorksSlugRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin/$slug': typeof AdminSlugRoute
   '/admin/new': typeof AdminNewRoute
+  '/admin/trash': typeof AdminTrashRoute
   '/media/$id': typeof MediaIdRoute
   '/': typeof GalleryIndexRoute
   '/admin': typeof AdminIndexRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/admin/$slug': typeof AdminSlugRoute
   '/admin/new': typeof AdminNewRoute
+  '/admin/trash': typeof AdminTrashRoute
   '/media/$id': typeof MediaIdRoute
   '/_gallery/': typeof GalleryIndexRoute
   '/admin/': typeof AdminIndexRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/$slug'
     | '/admin/new'
+    | '/admin/trash'
     | '/media/$id'
     | '/admin/'
     | '/works/$slug'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/$slug'
     | '/admin/new'
+    | '/admin/trash'
     | '/media/$id'
     | '/'
     | '/admin'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/$slug'
     | '/admin/new'
+    | '/admin/trash'
     | '/media/$id'
     | '/_gallery/'
     | '/admin/'
@@ -226,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNewRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/trash': {
+      id: '/admin/trash'
+      path: '/trash'
+      fullPath: '/admin/trash'
+      preLoaderRoute: typeof AdminTrashRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/media/$id': {
       id: '/media/$id'
       path: '/media/$id'
@@ -260,12 +279,14 @@ const GalleryRouteRouteWithChildren = GalleryRouteRoute._addFileChildren(
 interface AdminRouteRouteChildren {
   AdminSlugRoute: typeof AdminSlugRoute
   AdminNewRoute: typeof AdminNewRoute
+  AdminTrashRoute: typeof AdminTrashRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminSlugRoute: AdminSlugRoute,
   AdminNewRoute: AdminNewRoute,
+  AdminTrashRoute: AdminTrashRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

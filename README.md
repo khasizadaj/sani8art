@@ -25,6 +25,12 @@ pnpm typecheck && pnpm test
 The gallery shows sample pictures until the first change is saved in `/admin`. That change stores the
 samples as ordinary pictures, which can then be edited or deleted.
 
+**Hide** in the `/admin` list takes a picture off the site until you choose **Show**.
+
+Deleted pictures go to `/admin/trash`, hidden from visitors, and can be restored for 30 days
+(`TRASH_DAYS` in `src/lib/work.ts`). A scheduled task (`trash:purge` in `vite.config.ts`) then deletes
+them and their image files; it runs nightly at 03:00 UTC on Vercel, or server time elsewhere.
+
 ## Cell colours
 
 `src/lib/cell-style.ts` has `cellBackground(color)`, `cellBorder(color)` and

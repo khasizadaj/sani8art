@@ -4,11 +4,21 @@ import { z } from 'zod'
 import { slugSchema, wallSchema, workDetailsSchema } from '~/lib/work'
 import { adminCredentials } from '~/server/env.server'
 import { endSession, isAdmin, startSession } from '~/server/session.server'
-import { createWork, deleteWork, moveWork, updateWork, writeWall } from '~/server/works.server'
+import {
+  createWork,
+  moveWork,
+  readAllWorks,
+  readTrash,
+  restoreWork,
+  setWorkHidden,
+  trashWork,
+  updateWork,
+  writeWall,
+} from '~/server/works.server'
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
-/** Server functions are public endpoints, so each one that changes data checks the login itself. */
+/** Server functions are public endpoints, so each one for the artist only checks the login itself. */
 const requireAdmin = createMiddleware({ type: 'function' }).server(({ next }) => {
   if (!isAdmin()) throw new Error('You are signed out. Sign in again to save changes.')
   return next()
@@ -55,10 +65,43 @@ export const saveWork = createServerFn({ method: 'POST' })
     return createWork(data.details, bytes)
   })
 
+/** Includes hidden pictures, unlike `listWorks`. */
+export const listAllWorks = createServerFn()
+  .middleware([requireAdmin])
+  .handler(() => readAllWorks())
+
+export const getWorkToEdit = createServerFn()
+  .middleware([requireAdmin])
+  .validator(z.object({ slug: slugSchema }))
+  .handler(async ({ data }) => {
+    const work = (await readAllWorks()).find(({ slug }) => slug === data.slug)
+    if (!work) throw notFound()
+    return work
+  })
+
+export const hideWork = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(z.object({ slug: slugSchema, hidden: z.boolean() }))
+  .handler(({ data }) => setWorkHidden(data.slug, data.hidden))
+
+/** Moves a picture to the trash. */
 export const removeWork = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
   .validator(z.object({ slug: slugSchema }))
-  .handler(({ data }) => deleteWork(data.slug))
+  .handler(({ data }) => trashWork(data.slug))
+
+export const listTrash = createServerFn()
+  .middleware([requireAdmin])
+  .handler(() => readTrash())
+
+export const putBackWork = createServerFn({ method: 'POST' })
+  .middleware([requireAdmin])
+  .validator(z.object({ slug: slugSchema }))
+  .handler(async ({ data }) => {
+    const work = await restoreWork(data.slug)
+    if (!work) throw new Error('This picture is no longer in the trash.')
+    return work
+  })
 
 export const reorderWork = createServerFn({ method: 'POST' })
   .middleware([requireAdmin])
